@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AREAS, AREA_LIST, COLUMNS, PRIORITIES, SOURCES, rgba, parseQuick, todayISO, addDays, startOfWeek, wdShort, dayNum, fmtShort, relDue, timeToMin, fmtLong, greeting } from './lib.js';
-import { useStore, upsert, loadEvents, isConnected } from './store.js';
+import { useStore, upsert, loadEvents, isConnected, inScope, getState } from './store.js';
 import { Icon, AreaChip, PrioDot, Empty } from './ui.jsx';
+import Calendar from './Calendar.jsx';
 
 export function QuickAdd({ onOpen }) {
   const [text, setText] = useState('');
@@ -10,7 +11,7 @@ export function QuickAdd({ onOpen }) {
     if (!p || !p.title) return;
     setText('');
     await upsert('tasks', {
-      title: p.title, area: p.area || 'Pessoal', priority: p.priority || 'media', status: 'entrada',
+      title: p.title, area: p.area || (getState().scope === 'trabalho' ? 'Trabalho' : 'Pessoal'), priority: p.priority || 'media', status: 'entrada',
       date: p.date, start: p.start, end: p.end, notes: '', source: 'manual', subtasks: [],
     });
   };
@@ -150,102 +151,42 @@ function Board({ tasks, onOpen }) {
   );
 }
 
-const H0 = 7, H1 = 22, ROW = 44;
-
-export function Week({ tasks, events, onOpen }) {
-  const [w0, setW0] = useState(startOfWeek(todayISO()));
-  useEffect(() => { loadEvents(w0, addDays(w0, 6)); }, [w0]);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(w0, i));
-  const t = todayISO();
-  const now = new Date();
-  const nowTop = ((now.getHours() * 60 + now.getMinutes()) / 60 - H0) * ROW;
-  const hours = Array.from({ length: H1 - H0 }, (_, i) => `${String(H0 + i).padStart(2, '0')}:00`);
-  const block = (start, end) => {
-    const s = timeToMin(start) / 60, e = end ? timeToMin(end) / 60 : s + 1;
-    const top = Math.max(0, (s - H0) * ROW) + 2;
-    return { top, height: Math.max(22, (Math.min(e, H1) - Math.max(s, H0)) * ROW - 4) };
-  };
-  const allDay = (d) => tasks.filter((x) => x.date === d && !x.start && x.status !== 'feito');
-  return (
-    <div className="week-wrap">
-      <div className="week-nav">
-        <button className="icon-btn" aria-label="Semana anterior" onClick={() => setW0(addDays(w0, -7))}><Icon d="chevL" /></button>
-        <button className="btn ghost sm" onClick={() => setW0(startOfWeek(t))}>Hoje</button>
-        <button className="icon-btn" aria-label="Próxima semana" onClick={() => setW0(addDays(w0, 7))}><Icon d="chevR" /></button>
-        <span className="muted">{fmtShort(w0)} – {fmtShort(addDays(w0, 6))}</span>
-      </div>
-      <div className="week-scroll">
-        <div className="week">
-          <div className="hours">
-            {hours.map((h) => <div key={h}>{h}</div>)}
-          </div>
-          {days.map((d) => {
-            const evs = events.filter((e) => e.date === d && e.start && !e.taskId);
-            const tks = tasks.filter((x) => x.date === d && x.start);
-            const ad = allDay(d);
-            return (
-              <div key={d} className={'day' + (d === t ? ' today' : '')}>
-                <div className="day-head">
-                  <span>{wdShort(d)}</span>
-                  <strong>{dayNum(d)}</strong>
-                </div>
-                <div className="allday">
-                  {ad.slice(0, 2).map((x) => (
-                    <button key={x.id} className="allday-item" style={{ borderColor: rgba(AREAS[x.area], 0.5), color: AREAS[x.area] }} onClick={() => onOpen(x)}>{x.title}</button>
-                  ))}
-                  {ad.length > 2 && <span className="muted2">+{ad.length - 2}</span>}
-                </div>
-                <div className="grid" style={{ height: (H1 - H0) * ROW }}>
-                  {evs.map((e) => (
-                    <div key={e.id} className="ev cal" style={block(e.start, e.end)} title={e.calendar}>
-                      <span><span className="dot" style={{ background: '#9AA8C7' }} />{e.title}</span>
-                      <em>{e.start}–{e.end}</em>
-                    </div>
-                  ))}
-                  {tks.map((x) => (
-                    <button key={x.id} className={'ev' + (x.status === 'feito' ? ' done' : '')} style={{ ...block(x.start, x.end), background: rgba(AREAS[x.area], 0.08), borderColor: rgba(AREAS[x.area], 0.55) }} onClick={() => onOpen(x)}>
-                      <span><span className="dot" style={{ background: AREAS[x.area] }} />{x.title}</span>
-                      <em>{x.start}{x.end ? `–${x.end}` : ''}</em>
-                    </button>
-                  ))}
-                  {d === t && nowTop > 0 && nowTop < (H1 - H0) * ROW && (
-                    <div className="now" style={{ top: nowTop }}><span /></div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <p className="hint">Em cinza: eventos do seu Google Agenda. Coloridos: suas tarefas com horário.</p>
-    </div>
-  );
-}
 
 export default function Planner({ onOpen, inboxOnly }) {
   const s = useStore();
-  const [tab, setTab] = useState('board');
+  const [tab, setTabState] = useState(() => localStorage.getItem('rumo.tab') || 'board');
+  const setTab = (v) => { localStorage.setItem('rumo.tab', v); setTabState(v); };
   const [filter, setFilter] = useState('Todas');
-  const tasks = s.tasks.filter((t) => (filter === 'Todas' || t.area === filter) && (!inboxOnly || t.status === 'entrada'));
+  const [q, setQ] = useState('');
+  const norm = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const scopedTasks = s.tasks.filter((t) => inScope(t, s.scope));
+  const events = s.scope === 'trabalho' ? [] : s.events;
+  const areas = AREA_LIST.filter((a) => inScope({ area: a }, s.scope));
+  const tasks = scopedTasks.filter((t) => (filter === 'Todas' || t.area === filter) && (!inboxOnly || t.status === 'entrada') && (!q || norm(t.title + ' ' + t.notes).includes(norm(q))));
+  const title = inboxOnly ? 'Caixa de entrada' : s.scope === 'trabalho' ? 'Trabalho' : s.scope === 'pessoal' ? 'Vida pessoal' : `${greeting()}, Guilherme`;
   return (
     <>
       <header className="page-head">
         <div>
           <span className="eyebrow-text">{fmtLong(todayISO())}</span>
-          <h1>{inboxOnly ? 'Caixa de entrada' : `${greeting()}, Guilherme`}</h1>
+          <h1>{title}</h1>
         </div>
       </header>
       <QuickAdd onOpen={onOpen} />
-      {!inboxOnly && <Stats tasks={s.tasks} events={s.events} />}
+      {!inboxOnly && <Stats tasks={scopedTasks} events={events} />}
       <div className="toolbar">
         {!inboxOnly && (
           <div className="tabs">
             <button className={tab === 'board' ? 'on' : ''} onClick={() => setTab('board')}>Quadro</button>
-            <button className={tab === 'week' ? 'on' : ''} onClick={() => setTab('week')}>Semana</button>
+            <button className={tab === 'week' ? 'on' : ''} onClick={() => setTab('week')}>Calendário</button>
           </div>
         )}
+        <label className="search">
+          <Icon d="search" size={15} />
+          <input type="search" placeholder="Buscar" aria-label="Buscar tarefas" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
         <div className="filters">
-          {['Todas', ...AREA_LIST].map((a) => (
+          {areas.length > 1 && ['Todas', ...areas].map((a) => (
             <button key={a} className={'filter' + (filter === a ? ' on' : '')} onClick={() => setFilter(a)}>
               <span className="sq" style={{ background: a === 'Todas' ? '#C3CDE6' : AREAS[a] }} />
               {a}
@@ -255,12 +196,12 @@ export default function Planner({ onOpen, inboxOnly }) {
       </div>
       {inboxOnly ? (
         <div className="list">
-          {tasks.length ? tasks.map((t) => <TaskCard key={t.id} task={t} onOpen={onOpen} compact />) : <Empty>Nada na entrada. Marque um e-mail com o marcador “Rumo” no Gmail para ele aparecer aqui.</Empty>}
+          {tasks.length ? tasks.map((t) => <TaskCard key={t.id} task={t} onOpen={onOpen} compact />) : <Empty>{q ? `Nada encontrado para “${q}”.` : 'Nada na entrada. Marque um e-mail com o marcador “Rumo” no Gmail para ele aparecer aqui.'}</Empty>}
         </div>
       ) : tab === 'board' ? (
         <Board tasks={tasks} onOpen={onOpen} />
       ) : (
-        <Week tasks={tasks} events={s.events} onOpen={onOpen} />
+        <Calendar tasks={tasks} events={events} onOpen={onOpen} onNew={onOpen} />
       )}
     </>
   );

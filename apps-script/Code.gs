@@ -14,7 +14,12 @@
 
 const TZ = 'America/Sao_Paulo';
 const APP_URL = 'https://guideluca.github.io/rumo/';
-const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks'];
+const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks', 'routines'];
+const DEFAULT_ROUTINES = [
+  { id: 'rot_aluguel', title: 'Pagar aluguel — Lanza Imóveis', area: 'Finanças', priority: 'alta', day: 10, notes: 'Pagar entre os dias 10 e 15. Conferir os Pix dos moradores antes.', active: true },
+  { id: 'rot_internet', title: 'Pedir reembolso da internet no Concur', area: 'Trabalho', priority: 'media', day: 5, notes: 'Anexar a fatura da internet do mês.', active: true },
+  { id: 'rot_forma', title: 'Pedir reembolso da parcela do intercâmbio na Forma', area: 'Finanças', priority: 'media', day: 5, notes: 'Anexar o comprovante da parcela do mês.', active: true },
+];
 const AREA_COLORS = { Pessoal: '#A3B1E8', Trabalho: '#B9A3E8', Estudos: '#6FC3D9', Viagens: '#E8A3C4', 'Finanças': '#9CCB8A', 'Saúde': '#7FD1BE' };
 const PRIO = { alta: ['Alta', '#E8857A'], media: ['Média', '#E0B565'], baixa: ['Baixa', '#7FC2A8'] };
 const DEFAULT_PREFS = {
@@ -90,6 +95,8 @@ function route_(action, p) {
     case 'ping':
       return { email: Session.getEffectiveUser().getEmail() };
     case 'bootstrap': {
+      seedRoutines_();
+      generateRoutineTasks_(prefs_());
       const out = { prefs: prefs_() };
       for (const c of COLLECTIONS) out[c] = readAll_(c);
       return out;
@@ -140,6 +147,24 @@ function save_(collection, item, isNew) {
       extra.push({ collection: 'tasks', item: task });
       if (isNew && prefs.emailOnCreate) sendCreatedEmail_(task, 'Retorno agendado para lembrar');
     }
+  } else if (collection === 'routines') {
+    upsert_('routines', item);
+    // atualiza as tarefas do mês que ainda não foram feitas
+    const t = today_();
+    readAll_('tasks').forEach(function (task) {
+      if (task.routineId !== item.id || task.status === 'feito' || task.date < t) return;
+      const ym = task.date.slice(0, 7);
+      if (!item.active) {
+        if (task.calendarEventId) deleteEvent_(task.calendarEventId);
+        deleteRow_('tasks', task.id);
+        return;
+      }
+      Object.assign(task, { title: item.title, area: item.area, priority: item.priority, notes: item.notes || '', date: routineDate_(ym, item.day) });
+      syncTaskToCalendar_(task, prefs);
+      upsert_('tasks', task);
+      extra.push({ collection: 'tasks', item: task });
+    });
+    generateRoutineTasks_(prefs).forEach(function (task) { extra.push({ collection: 'tasks', item: task }); });
   } else {
     upsert_(collection, item);
   }
@@ -150,6 +175,10 @@ function delete_(collection, id) {
   if (COLLECTIONS.indexOf(collection) < 0) throw new Error('Coleção inválida');
   const item = readAll_(collection).filter(function (x) { return x.id === id; })[0];
   if (item && item.calendarEventId) deleteEvent_(item.calendarEventId);
+  if (collection === 'tasks' && item && item.routineId) {
+    const r = readAll_('routines').filter(function (x) { return x.id === item.routineId; })[0];
+    if (r) { r.skipped = (r.skipped || []).concat([item.date.slice(0, 7)]); upsert_('routines', r); }
+  }
   if (collection === 'consults') {
     const ret = readAll_('tasks').filter(function (t) { return t.id === 'ret_' + id && t.status !== 'feito'; })[0];
     if (ret) {
@@ -433,6 +462,60 @@ function pullCalendar_(prefs) {
 }
 
 /* =========================================================================
+ * Rotinas mensais
+ * ========================================================================= */
+
+function seedRoutines_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ROUTINES_SEEDED')) return;
+  if (!readAll_('routines').length) {
+    const now = new Date().toISOString();
+    DEFAULT_ROUTINES.forEach(function (r) { upsert_('routines', Object.assign({}, r, { createdAt: now, updatedAt: now })); });
+  }
+  props.setProperty('ROUTINES_SEEDED', '1');
+}
+
+function monthOffset_(today, n) {
+  const p = today.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1 + n, 1);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+
+function routineDate_(ym, day) {
+  const p = ym.split('-').map(Number);
+  const last = new Date(p[0], p[1], 0).getDate();
+  return ym + '-' + ('0' + Math.min(Number(day) || 1, last)).slice(-2);
+}
+
+// Mês atual: sempre (a não ser que a data já tenha passado antes de a rotina existir).
+// Próximo mês: quando faltar 10 dias ou menos.
+function generateRoutineTasks_(prefs) {
+  const t = today_();
+  const tasks = readAll_('tasks');
+  const have = {};
+  tasks.forEach(function (x) { have[x.id] = true; });
+  const created = [];
+  readAll_('routines').forEach(function (r) {
+    if (!r.active) return;
+    [0, 1].forEach(function (off) {
+      const ym = monthOffset_(t, off);
+      const date = routineDate_(ym, r.day);
+      const id = 'rt_' + r.id + '_' + ym;
+      if (have[id] || (r.skipped || []).indexOf(ym) >= 0) return;
+      if (off === 0 && date < t && String(r.createdAt || '').slice(0, 10) > date) return;
+      if (off === 1 && (at_(date, '12:00') - at_(t, '12:00')) / 86400000 > 10) return;
+      const now = new Date().toISOString();
+      const task = { id: id, title: r.title, area: r.area, priority: r.priority, status: 'afazer', date: date, start: r.start || '', end: r.end || '',
+        notes: r.notes || '', source: 'rotina', routineId: r.id, subtasks: [], createdAt: now, updatedAt: now };
+      syncTaskToCalendar_(task, prefs);
+      upsert_('tasks', task);
+      created.push(task);
+    });
+  });
+  return created;
+}
+
+/* =========================================================================
  * Gmail → Entrada
  * ========================================================================= */
 
@@ -473,6 +556,7 @@ function tick() {
   const prefs = prefs_();
   try { pullCalendar_(prefs); } catch (e) { Logger.log('Agenda: ' + e); }
   try { importGmail_(); } catch (e) { Logger.log('Gmail: ' + e); }
+  try { generateRoutineTasks_(prefs); } catch (e) { Logger.log('Rotinas: ' + e); }
   try { reminders_(prefs); } catch (e) { Logger.log('Lembretes: ' + e); }
 }
 

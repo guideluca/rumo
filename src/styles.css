@@ -358,3 +358,217 @@ button.ev:hover { transform: translateX(2px); }
   .stat-ico { display: none; }
   .col, .col:first-child { border-left: 1px solid var(--line); padding-left: 14px; }
 }
+
+/* ---------- rotinas ---------- */
+.day-badge { width: 46px; height: 46px; flex: none; border: 1px solid var(--line2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.day-badge span { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.day-badge strong { font-family: var(--display); font-size: 20px; font-weight: 300; margin-top: 2px; }
+.plain { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+
+/* ---------- pessoal x trabalho ---------- */
+.scope { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line2); border-radius: 99px; padding: 3px; }
+.scope-pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 99px; background: var(--accent); transition: transform 0.4s var(--ease); }
+.scope button { position: relative; z-index: 1; height: 30px; border: 0; background: transparent; font-size: 12px; font-weight: 400; color: var(--muted); transition: color 0.3s; }
+.scope button.on { color: #fff; }
+.mobile-only { display: none; }
+.group-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); padding-top: 8px; }
+@media (max-width: 860px) {
+  .mobile-only { display: grid; max-width: 360px; }
+}
+
+/* ---------- lições dos artigos de UX ---------- */
+/* Leitura confortável (configuração pelo usuário; idade reduz a usabilidade percebida — estudo Meu PICC) */
+.app.text-grande { zoom: 1.1; }
+.app.text-maior { zoom: 1.22; }
+
+/* Aviso com ação (Undo) */
+.toast { display: flex; align-items: center; gap: 14px; }
+.toast button { border: 0; background: none; color: var(--accent2); font-weight: 500; font-size: 13px; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Busca */
+.search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--dim); min-width: 170px; transition: border-color 0.2s; }
+.search:focus-within { border-color: var(--accent2); color: var(--soft); }
+.search input { border: 0; background: transparent; height: 30px; padding: 0; font-size: 13px; box-shadow: none !important; }
+.search input::-webkit-search-cancel-button { filter: invert(0.7); }
+
+/* Onboarding */
+.onboarding { max-width: 460px; margin-top: 8vh; }
+.onb-body { padding: 34px 28px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; animation: rise 0.45s var(--ease) both; }
+.onb-icon { width: 52px; height: 52px; border-radius: 99px; border: 1px solid var(--line2); display: flex; align-items: center; justify-content: center; }
+.onb-title { font-family: 'Poppins', var(--display); font-size: 22px; font-weight: 800; line-height: 1.25; }
+.onb-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--soft); }
+.onb-example { font-family: inherit; font-size: 13px; padding: 8px 12px; border: 1px dashed var(--line2); border-radius: 10px; color: var(--accent2); }
+.onb-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 28px 22px; }
+.onb-dots { display: flex; gap: 6px; }
+.onb-dots span { width: 6px; height: 6px; border-radius: 99px; background: var(--line2); transition: width 0.3s var(--ease), background 0.3s; }
+.onb-dots span.on { width: 20px; background: var(--accent2); }
+
+/* FAQ */
+.faq { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.faq summary { cursor: pointer; list-style: none; padding: 12px 0; font-size: 14px; font-weight: 400; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; color: var(--dim); font-size: 18px; line-height: 1; transition: transform 0.3s var(--ease); }
+.faq[open] summary::after { transform: rotate(45deg); }
+.faq p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--soft); animation: rise 0.35s var(--ease) both; }
+
+/* SUS */
+.sus { display: flex; flex-direction: column; }
+.sus-q { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 12px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.sus-q legend { float: left; font-size: 14px; line-height: 1.5; max-width: 560px; padding: 0; }
+.sus-scale { display: flex; gap: 6px; }
+.sus-scale label { width: 38px; height: 38px; border-radius: 99px; border: 1px solid var(--line2); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; color: var(--soft); transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.sus-scale label.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sus-scale input { position: absolute; opacity: 0; pointer-events: none; }
+.sus-scale label:focus-within { outline: 1px solid var(--accent2); outline-offset: 2px; }
+.sus-legend { display: flex; justify-content: space-between; padding-top: 8px; }
+.sus-score { display: flex; flex-direction: column; align-items: center; border: 1px solid; border-radius: 14px; padding: 8px 16px; animation: rise 0.4s var(--ease) both; }
+.sus-score strong { font-family: var(--display); font-size: 30px; font-weight: 200; line-height: 1.1; }
+.sus-score em { font-style: normal; font-size: 11px; }
+.sus-history { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+
+/* Deslizar para concluir */
+.swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding-left: 14px; background: #9CCB8A; color: #0F1C22; font-size: 13px; font-weight: 500; }
+.swipe-fg { position: relative; background: var(--bg); }
+
+/* Alvos de toque de pelo menos 44 px no celular (Touch Friendly Target / Thumb Rule) */
+@media (max-width: 860px) {
+  .icon-btn, .icon-btn.sm { width: 44px; height: 44px; }
+  .btn, .btn.sm { min-height: 44px; }
+  .check { width: 26px; height: 26px; }
+  .filter, .tabs button, .seg button { min-height: 40px; }
+  .search { flex: 1 1 100%; height: 44px; }
+  .sus-q legend { float: none; }
+  .sus-scale { width: 100%; justify-content: space-between; }
+  .sus-scale label { width: 44px; height: 44px; }
+}
+
+/* ---------- ajustes de tela no celular ---------- */
+/* nada pode empurrar a página para os lados */
+html, body { overflow-x: hidden; overflow-x: clip; }
+.app, .main { overflow-x: clip; }
+/* toque duplo não dá zoom nem desloca a tela; o zoom de pinça continua liberado */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* o tamanho de leitura aumenta só o conteúdo, não os menus fixos */
+.app.text-grande, .app.text-maior { zoom: 1; }
+.app.text-grande .main, .app.text-grande .modal { zoom: 1.1; }
+.app.text-maior .main, .app.text-maior .modal { zoom: 1.22; }
+
+/* SUS: os botões de rádio escondidos ficam dentro de cada círculo */
+.sus-scale label { position: relative; overflow: hidden; }
+
+/* semana no celular */
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.wday { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; border: 1px solid transparent; border-radius: 14px; background: none; color: var(--dim); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; transition: border-color 0.25s var(--ease), color 0.25s; }
+.wday strong { font-family: var(--display); font-size: 19px; font-weight: 200; color: var(--text); letter-spacing: 0; }
+.wday i { display: flex; gap: 2px; height: 4px; }
+.wday i b { width: 4px; height: 4px; border-radius: 99px; background: var(--accent2); }
+.wday.is-today span { color: var(--accent2); }
+.wday.on { border-color: var(--accent2); }
+.week.single { min-width: 0; animation: fade 0.35s var(--ease) both; }
+.week.single .hours { width: 48px; padding-top: 42px; }
+.week.single .day { flex: 1; }
+
+/* hover só em quem tem mouse; no toque ele "grudava" depois do toque */
+@media (hover: none) {
+  .card:hover, .trip-card:hover { transform: none; }
+  .row-card:hover, .agenda-row:hover { padding-left: 2px; background: none; }
+}
+/* hover sem mudar o tamanho das coisas (não empurra o resto da lista) */
+.row-card, .agenda-row { transition: background 0.2s var(--ease), transform 0.25s var(--ease); }
+@media (hover: hover) {
+  .row-card:hover, .agenda-row:hover { padding-left: 2px; transform: translateX(6px); }
+}
+
+@media (max-width: 860px) {
+  /* iPhone dá zoom sozinho em campos com letra menor que 16 px e a tela "sai do lugar" */
+  input, select, textarea, .quick input, .inline, .search input { font-size: 16px !important; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-big { font-size: 18px; overflow-wrap: anywhere; }
+  .stat-note { white-space: normal; }
+  .row-card > * { min-width: 0; }
+  .status-pill { white-space: normal; }
+  .two, .two.wide-left { gap: 18px; }
+  .modal { max-height: calc(100dvh - 8vh); overflow-y: auto; }
+}
+
+/* ---------- calendário (dia / semana / mês) ---------- */
+.cal { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.cal-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cal-title { font-family: var(--display); font-size: 20px; font-weight: 300; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-views { flex: none; }
+.cal-views button { flex: none; min-width: 72px; }
+.cal-body { touch-action: pan-y; overflow: hidden; }
+.cal-anim.fade { animation: fade 0.3s var(--ease) both; }
+.cal-anim.from-right { animation: cal-r 0.35s var(--ease) both; }
+.cal-anim.from-left { animation: cal-l 0.35s var(--ease) both; }
+@keyframes cal-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes cal-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+/* grade de horários */
+.tg { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.tg-head { display: flex; border-bottom: 1px solid var(--line); }
+.tg-gutter { width: 56px; flex: none; }
+.tg.narrow .tg-gutter { width: 30px; }
+.tg-dayhead { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--line); padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tg.single .tg-dayhead { align-items: flex-start; padding-left: 12px; }
+.tg-date { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--dim); }
+.tg-date span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.tg-date strong { font-family: var(--display); font-size: 22px; font-weight: 200; color: var(--text); width: 36px; height: 36px; border-radius: 99px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.tg.narrow .tg-date strong { font-size: 17px; width: 30px; height: 30px; }
+.tg-dayhead.today .tg-date span { color: var(--accent2); }
+.tg-dayhead.today .tg-date strong { background: var(--accent); color: #fff; }
+.tg-allday { width: 100%; display: flex; flex-direction: column; gap: 2px; min-height: 4px; }
+.chip-ev { border: 0; border-radius: 5px; font-size: 11px; padding: 2px 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.tg.narrow .chip-ev { font-size: 9px; padding: 1px 3px; border-radius: 3px; }
+.more { font-size: 10px; color: var(--dim); padding: 0 4px; }
+.tg-scroll { max-height: 640px; overflow-y: auto; overscroll-behavior: contain; }
+.tg-grid { display: flex; position: relative; }
+.tg-hour { font-size: 10px; color: var(--dim); text-align: right; padding-right: 8px; transform: translateY(-6px); font-variant-numeric: tabular-nums; }
+.tg.narrow .tg-hour { padding-right: 4px; font-size: 9px; }
+.tg-col { flex: 1 1 0; min-width: 0; position: relative; border-left: 1px solid var(--line);
+  background-image: linear-gradient(to bottom, rgba(143, 179, 198, 0.08) 1px, transparent 1px); }
+.tg-col.today { background-color: rgba(143, 179, 198, 0.035); }
+.ev2 { position: absolute; left: 2px; right: 3px; border: 1px solid; border-radius: 6px; padding: 3px 6px; overflow: hidden; display: flex; flex-direction: column; text-align: left; gap: 1px; transition: transform 0.2s var(--ease), filter 0.2s; }
+.ev2.gcal { border-style: dashed; }
+.ev2.done { opacity: 0.45; text-decoration: line-through; }
+.ev2 b { font-size: 12px; font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; }
+.ev2 em { font-style: normal; font-size: 11px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.tg.narrow .ev2 { left: 1px; right: 1px; padding: 2px 3px; border-radius: 4px; }
+.tg.narrow .ev2 b { font-size: 10px; line-height: 1.2; -webkit-line-clamp: 4; }
+.tg.narrow .ev2 em { font-size: 9px; }
+.tg.single.narrow .ev2 { left: 4px; right: 6px; padding: 4px 8px; }
+.tg.single.narrow .ev2 b { font-size: 13px; }
+.tg.single.narrow .ev2 em { font-size: 11px; }
+@media (hover: hover) { button.ev2:hover { filter: brightness(1.15); } }
+
+/* mês */
+.month { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.month-wd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.month-wd span { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: center; padding: 8px 0; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.mcell { border-left: 1px solid var(--line); border-top: 1px solid var(--line); padding: 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; cursor: pointer; transition: background 0.2s; }
+.mcell:nth-child(7n + 1) { border-left: 0; }
+.mcell:nth-child(-n + 7) { border-top: 0; }
+@media (hover: hover) { .mcell:hover { background: rgba(143, 179, 198, 0.04); } }
+.mcell.other { opacity: 0.4; }
+.mnum { align-self: center; font-size: 12px; width: 24px; height: 24px; border-radius: 99px; display: flex; align-items: center; justify-content: center; color: var(--soft); flex: none; }
+.mcell.today .mnum { background: var(--accent); color: #fff; }
+.mitem { display: flex; align-items: center; gap: 5px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 4px; border-radius: 4px; line-height: 1.4; }
+.mitem i { width: 6px; height: 6px; border-radius: 99px; flex: none; }
+.mitem small { color: var(--muted); font-size: 10px; flex: none; }
+.mitem.done { opacity: 0.45; text-decoration: line-through; }
+.month.narrow .mcell { padding: 2px 1px; }
+.month.narrow .mnum { font-size: 11px; width: 22px; height: 22px; }
+.month.narrow .mitem { display: block; font-size: 9px; padding: 0 2px; border-radius: 2px; line-height: 1.5; }
+
+@media (max-width: 860px) {
+  .cal-bar { gap: 8px; }
+  .cal-nav { flex: 1 1 100%; }
+  .cal-title { font-size: 17px; }
+  .cal-views { width: 100%; }
+  .cal-views button { flex: 1; }
+  .tg-scroll { max-height: calc(100dvh - 300px); min-height: 380px; }
+}

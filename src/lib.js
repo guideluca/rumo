@@ -28,6 +28,7 @@ export const SOURCES = {
   gmail: { label: 'Gmail', d: 'M3 5h18v14H3zM3 7l9 6 9-6' },
   agenda: { label: 'Agenda', d: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4' },
   retorno: { label: 'Retorno', d: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5' },
+  rotina: { label: 'Rotina', d: 'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4' },
   conta: { label: 'Conta', d: 'M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 7l12-3v3M16 14h2' },
 };
 
@@ -44,6 +45,8 @@ export function uid(prefix = 'id') {
 
 // ---------- datas (sempre no fuso local, formato YYYY-MM-DD) ----------
 const pad = (n) => String(n).padStart(2, '0');
+export const daysInMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+export const monthOffset = (iso, n) => { const [y, m] = iso.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 export const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const fromISO = (s) => {
   const [y, m, d] = s.split('-').map(Number);

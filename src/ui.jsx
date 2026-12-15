@@ -24,6 +24,8 @@ export const ICONS = {
   refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5',
+  repeat: 'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4',
 };
 
 export function Icon({ d, size = 18, color = 'currentColor', width = 1.5 }) {
@@ -116,4 +118,23 @@ export function Field({ label, children }) {
 
 export function Empty({ children }) {
   return <div className="empty">{children}</div>;
+}
+
+export const SCOPES = [
+  { id: 'tudo', label: 'Tudo' },
+  { id: 'pessoal', label: 'Pessoal' },
+  { id: 'trabalho', label: 'Trabalho' },
+];
+export function ScopeSwitch({ value, onChange, className = '' }) {
+  const i = SCOPES.findIndex((x) => x.id === value);
+  return (
+    <div className={'scope ' + className} role="tablist" aria-label="Ver tarefas de">
+      <span className="scope-pill" style={{ transform: `translateX(${i * 100}%)` }} />
+      {SCOPES.map((x) => (
+        <button key={x.id} role="tab" aria-selected={value === x.id} className={value === x.id ? 'on' : ''} onClick={() => onChange(x.id)}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  );
 }

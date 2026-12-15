@@ -1,11 +1,40 @@
 // Estado do app: dados em cache local + servidor (Google Apps Script) quando conectado.
 import { useSyncExternalStore } from 'react';
-import { addDays, addMonths, todayISO, uid, startOfWeek, BANKS } from './lib.js';
+import { addDays, addMonths, todayISO, uid, startOfWeek, BANKS, daysInMonth, monthOffset, diffDays } from './lib.js';
 
 const KEY_CONN = 'rumo.conn';
 const KEY_DATA = 'rumo.data';
 
-export const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks'];
+export const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks', 'routines'];
+
+// Rotinas que já vêm configuradas (dá para editar ou desligar na tela Rotinas)
+export const DEFAULT_ROUTINES = [
+  { id: 'rot_aluguel', title: 'Pagar aluguel — Lanza Imóveis', area: 'Finanças', priority: 'alta', day: 10, notes: 'Pagar entre os dias 10 e 15. Conferir os Pix dos moradores antes.', active: true },
+  { id: 'rot_internet', title: 'Pedir reembolso da internet no Concur', area: 'Trabalho', priority: 'media', day: 5, notes: 'Anexar a fatura da internet do mês.', active: true },
+  { id: 'rot_forma', title: 'Pedir reembolso da parcela do intercâmbio na Forma', area: 'Finanças', priority: 'media', day: 5, notes: 'Anexar o comprovante da parcela do mês.', active: true },
+];
+
+// Gera as tarefas do mês de cada rotina (mesma regra do servidor).
+// Mês atual: sempre, a não ser que a data já tenha passado antes de a rotina existir.
+// Próximo mês: quando faltar 10 dias ou menos.
+export function routineTasks(routines, tasks, today = todayISO()) {
+  const have = new Set(tasks.map((t) => t.id));
+  const out = [];
+  for (const r of routines) {
+    if (!r.active) continue;
+    for (const off of [0, 1]) {
+      const ym = monthOffset(today, off);
+      const date = `${ym}-${String(Math.min(Number(r.day) || 1, daysInMonth(ym))).padStart(2, '0')}`;
+      const id = `rt_${r.id}_${ym}`;
+      if (have.has(id) || (r.skipped || []).includes(ym)) continue;
+      if (off === 0 && date < today && (r.createdAt || '').slice(0, 10) > date) continue;
+      if (off === 1 && diffDays(today, date) > 10) continue;
+      const now = new Date().toISOString();
+      out.push({ id, title: r.title, area: r.area, priority: r.priority, status: 'afazer', date, start: r.start || '', end: r.end || '', notes: r.notes || '', source: 'rotina', routineId: r.id, subtasks: [], createdAt: now, updatedAt: now });
+    }
+  }
+  return out;
+}
 
 export const DEFAULT_PREFS = {
   id: 'prefs',
@@ -39,8 +68,12 @@ let state = {
   status: 'idle', // idle | loading | ok | error
   error: '',
   toast: '',
+  toastAction: null,
+  pending: readJSON('rumo.pending', []).length,
+  scope: localStorage.getItem('rumo.scope') || 'tudo', // tudo | pessoal | trabalho
 };
 if (!state.prefs) state.prefs = { ...DEFAULT_PREFS };
+if (!state.routines || (!state.routines.length && !conn.apiUrl)) state.routines = DEFAULT_ROUTINES.map((r) => ({ ...r, createdAt: '2026-01-01T00:00:00.000Z' }));
 if (!conn.apiUrl && !readJSON(KEY_DATA, null)) Object.assign(state, demoData());
 
 const listeners = new Set();
@@ -69,6 +102,14 @@ export function useStore() {
   );
 }
 export const getState = () => state;
+
+// Pessoal x Trabalho: trabalho = área "Trabalho"; o resto é vida pessoal
+export const isWork = (item) => item.area === 'Trabalho';
+export const inScope = (item, scope = state.scope) => scope === 'tudo' || (scope === 'trabalho') === isWork(item);
+export function setScope(scope) {
+  localStorage.setItem('rumo.scope', scope);
+  set({ scope }, false);
+}
 export const getConn = () => conn;
 export const isConnected = () => !!(conn.apiUrl && conn.token);
 
@@ -81,10 +122,37 @@ function emptyData() {
 }
 
 let toastTimer;
-export function toast(msg) {
-  set({ toast: msg }, false);
+export function toast(msg, action = null) {
+  set({ toast: msg, toastAction: action }, false);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => set({ toast: '' }, false), 3200);
+  toastTimer = setTimeout(() => set({ toast: '', toastAction: null }, false), action ? 6000 : 3200);
+}
+
+// ---------- fila de nova tentativa (estabilidade: nada se perde se a internet cair) ----------
+const KEY_PENDING = 'rumo.pending';
+const readPending = () => readJSON(KEY_PENDING, []);
+function queue(op) {
+  const list = readPending().filter((x) => !(x.collection === op.collection && x.id === op.id));
+  list.push(op);
+  localStorage.setItem(KEY_PENDING, JSON.stringify(list));
+  set({ pending: list.length }, false);
+}
+export async function flushPending() {
+  if (!isConnected()) return;
+  const list = readPending();
+  if (!list.length) return;
+  const left = [];
+  for (const op of list) {
+    try {
+      if (op.op === 'delete') await api('delete', { collection: op.collection, id: op.id });
+      else await api('save', { collection: op.collection, item: op.item, isNew: false });
+    } catch (e) {
+      left.push(op);
+    }
+  }
+  localStorage.setItem(KEY_PENDING, JSON.stringify(left));
+  set({ pending: left.length }, false);
+  if (list.length && !left.length) toast('Alterações feitas offline foram sincronizadas');
 }
 
 // ---------- servidor ----------
@@ -129,6 +197,7 @@ export function disconnect() {
 export async function load() {
   if (!isConnected()) return;
   set({ status: 'loading' }, false);
+  await flushPending();
   try {
     const data = await api('bootstrap');
     const patch = { status: 'ok', error: '', demo: false };
@@ -175,7 +244,8 @@ export async function upsert(collection, item) {
       for (const c of COLLECTIONS) patch[c] = merged[c];
       set(patch);
     } catch (e) {
-      toast('Não consegui salvar no servidor: ' + (e.message || e));
+      queue({ op: 'save', collection, id: it.id, item: it });
+      toast('Sem conexão: salvo no aparelho, sincronizo quando voltar');
     }
   } else if (collection === 'consults') {
     // modo local: cria o lembrete de retorno aqui mesmo
@@ -190,15 +260,40 @@ function upsertLocal(collection, it) {
   set({ [collection]: list.some((x) => x.id === it.id) ? list.map((x) => (x.id === it.id ? it : x)) : [...list, it] });
 }
 
-export async function remove(collection, id) {
+export function ensureRoutineTasks() {
+  if (isConnected()) return; // no modo conectado, o servidor gera
+  const extra = routineTasks(state.routines || [], state.tasks);
+  if (extra.length) set({ tasks: [...state.tasks, ...extra] });
+}
+
+export async function remove(collection, id, opts = {}) {
+  if (collection === 'tasks' && id.startsWith('rt_')) {
+    // apagar a tarefa do mês não deve fazer ela voltar
+    const t = state.tasks.find((x) => x.id === id);
+    const r = t && state.routines.find((x) => x.id === t.routineId);
+    if (r) await upsert('routines', { ...r, skipped: [...(r.skipped || []), t.date.slice(0, 7)] });
+  }
+  const removed = state[collection].find((x) => x.id === id);
   set({ [collection]: state[collection].filter((x) => x.id !== id) });
+  // padrão Undo: apagar sempre pode ser desfeito por alguns segundos
+  if (removed && opts.undo !== false) {
+    const label = { tasks: 'Tarefa apagada', trips: 'Viagem apagada', consults: 'Consulta apagada', bills: 'Conta apagada', exams: 'Exame apagado', routines: 'Rotina apagada' }[collection] || 'Apagado';
+    toast(label, { label: 'Desfazer', run: () => upsert(collection, removed) });
+  }
   if (isConnected()) {
     try {
       await api('delete', { collection, id });
     } catch (e) {
-      toast('Não consegui apagar no servidor: ' + (e.message || e));
+      queue({ op: 'delete', collection, id });
     }
   }
+}
+
+// Concluir com opção de desfazer (feedback imediato + recuperação de erro)
+export async function complete(task) {
+  const prev = task.status;
+  await upsert('tasks', { ...task, status: 'feito' });
+  toast('Concluída ✓', { label: 'Desfazer', run: () => upsert('tasks', { ...task, status: prev }) });
 }
 
 export async function savePrefs(patch) {
@@ -313,7 +408,8 @@ function demoData() {
   ];
   const ym = t.slice(0, 7);
   const banks = [{ id: ym, month: ym, done: Object.fromEntries(BANKS.map((b, i) => [b, i < 3])) }];
-  return { tasks, trips, consults, exams, bills, banks, prefs: { ...DEFAULT_PREFS }, demo: true };
+  const routines = DEFAULT_ROUTINES.map((r) => ({ ...r, createdAt: '2026-01-01T00:00:00.000Z' }));
+  return { tasks: [...tasks, ...routineTasks(routines, tasks, t)], trips, consults, exams, bills, banks, routines, prefs: { ...DEFAULT_PREFS }, demo: true };
 }
 
 function demoEvents() {
