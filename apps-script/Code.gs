@@ -13,7 +13,7 @@
  */
 
 const TZ = 'America/Sao_Paulo';
-const APP_URL = 'https://guidelluca.github.io/rumo/';
+const APP_URL = 'https://guideluca.github.io/rumo/';
 const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks'];
 const AREA_COLORS = { Pessoal: '#A3B1E8', Trabalho: '#B9A3E8', Estudos: '#6FC3D9', Viagens: '#E8A3C4', 'Finanças': '#9CCB8A', 'Saúde': '#7FD1BE' };
 const PRIO = { alta: ['Alta', '#E8857A'], media: ['Média', '#E0B565'], baixa: ['Baixa', '#7FC2A8'] };

@@ -2,7 +2,7 @@
 
 App pessoal de organização: tarefas em Kanban, semana no estilo Google Agenda, captura rápida em português ("pagar aluguel sexta 18h #finanças !alta"), viagens, saúde (consultas e retornos), finanças e avisos por e-mail e notificação no celular.
 
-**No ar:** https://guidelluca.github.io/rumo/
+**No ar:** https://guideluca.github.io/rumo/
 
 Tudo gratuito:
 
