@@ -5,8 +5,8 @@
   "start_url": "/rumo/",
   "scope": "/rumo/",
   "display": "standalone",
-  "background_color": "#0A1330",
-  "theme_color": "#0A1330",
+  "background_color": "#0F1C22",
+  "theme_color": "#0F1C22",
   "lang": "pt-BR",
   "icons": [
     { "src": "/rumo/icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -17,7 +17,7 @@ export function QuickAdd({ onOpen }) {
   return (
     <section className="quick">
       <div className="quick-row">
-        <span className="quick-ico"><Icon d="plus" color="#8EA6FF" width={2.4} /></span>
+        <span className="quick-ico"><Icon d="plus" color="#8FB3C6" width={1.8} /></span>
         <input
           aria-label="Adicionar tarefa"
           placeholder="Ex.: Pagar aluguel sexta 18h #finanças !alta"
@@ -33,7 +33,7 @@ export function QuickAdd({ onOpen }) {
           <>
             <span className="muted">Entendi:</span>
             <span className="tag strong">{p.title || '…'}</span>
-            <span className="tag" style={{ background: rgba(AREAS[p.area || 'Pessoal'], 0.14), color: AREAS[p.area || 'Pessoal'] }}>{p.area || 'Pessoal'}</span>
+            <span className="tag" style={{ borderColor: rgba(AREAS[p.area || 'Pessoal'], 0.45), color: AREAS[p.area || 'Pessoal'] }}>{p.area || 'Pessoal'}</span>
             <span className="tag"><span className="dot" style={{ background: PRIORITIES[p.priority || 'media'].color }} />{PRIORITIES[p.priority || 'media'].label}</span>
             {p.date && <span className="tag">{fmtShort(p.date)}{p.start ? ` · ${p.start}` : ''}</span>}
             {p.date && p.start && <span className="tag">→ Google Agenda</span>}
@@ -55,10 +55,10 @@ function Stats({ tasks, events }) {
   const w0 = startOfWeek(t);
   const weekItems = events.filter((e) => e.date >= w0 && e.date <= addDays(w0, 6)).length + tasks.filter((x) => x.date >= w0 && x.date <= addDays(w0, 6) && x.start).length;
   const items = [
-    { label: 'Para hoje', value: today.length, note: `${today.filter((x) => x.status === 'feito').length} já concluídas`, nc: '#8FD67F', c: '#8EA6FF', d: 'sun' },
-    { label: 'Atrasadas', value: late.length, note: late[0] ? late[0].title : 'Nada atrasado', nc: late.length ? '#FF9A8E' : '#9AA8C7', c: '#FF7A6B', d: 'alert' },
-    { label: 'Prioridade alta', value: high.length, note: 'em aberto', nc: '#9AA8C7', c: '#F5B544', d: 'flag' },
-    { label: 'Na agenda esta semana', value: weekItems, note: isConnected() ? 'sincronizado com Google' : 'modo demonstração', nc: '#9AA8C7', c: '#6FE3C9', d: 'cal' },
+    { label: 'Para hoje', value: today.length, note: `${today.filter((x) => x.status === 'feito').length} já concluídas`, nc: '#9CCB8A', c: '#8FB3C6', d: 'sun' },
+    { label: 'Atrasadas', value: late.length, note: late[0] ? late[0].title : 'Nada atrasado', nc: late.length ? '#F0A096' : '#9AA8C7', c: '#E8857A', d: 'alert' },
+    { label: 'Prioridade alta', value: high.length, note: 'em aberto', nc: '#9AA8C7', c: '#E0B565', d: 'flag' },
+    { label: 'Na agenda esta semana', value: weekItems, note: isConnected() ? 'sincronizado com Google' : 'modo demonstração', nc: '#9AA8C7', c: '#7FD1BE', d: 'cal' },
   ];
   return (
     <div className="stats">
@@ -103,7 +103,7 @@ export function TaskCard({ task, onOpen, compact }) {
         </div>
       )}
       <div className="card-foot">
-        <span style={{ color: due.late && !done ? '#FF9A8E' : undefined }}>
+        <span style={{ color: due.late && !done ? '#F0A096' : undefined }}>
           <Icon d="cal" size={13} />
           {due.text}
           {task.start ? ` · ${task.start}` : ''}
@@ -137,7 +137,7 @@ function Board({ tasks, onOpen }) {
               <div className="col-head">
                 <span><span className="dot" style={{ background: col.color }} />{col.title}<em>{cards.length}</em></span>
                 <button className="icon-btn sm" aria-label={`Adicionar em ${col.title}`} onClick={() => onOpen({ status: col.id })}>
-                  <Icon d="plus" size={15} width={2.4} />
+                  <Icon d="plus" size={15} width={1.8} />
                 </button>
               </div>
               {cards.map((t) => <TaskCard key={t.id} task={t} onOpen={onOpen} />)}
@@ -191,7 +191,7 @@ export function Week({ tasks, events, onOpen }) {
                 </div>
                 <div className="allday">
                   {ad.slice(0, 2).map((x) => (
-                    <button key={x.id} className="allday-item" style={{ background: rgba(AREAS[x.area], 0.16), color: AREAS[x.area] }} onClick={() => onOpen(x)}>{x.title}</button>
+                    <button key={x.id} className="allday-item" style={{ borderColor: rgba(AREAS[x.area], 0.5), color: AREAS[x.area] }} onClick={() => onOpen(x)}>{x.title}</button>
                   ))}
                   {ad.length > 2 && <span className="muted2">+{ad.length - 2}</span>}
                 </div>
@@ -203,7 +203,7 @@ export function Week({ tasks, events, onOpen }) {
                     </div>
                   ))}
                   {tks.map((x) => (
-                    <button key={x.id} className={'ev' + (x.status === 'feito' ? ' done' : '')} style={{ ...block(x.start, x.end), background: rgba(AREAS[x.area], 0.18), borderColor: rgba(AREAS[x.area], 0.45) }} onClick={() => onOpen(x)}>
+                    <button key={x.id} className={'ev' + (x.status === 'feito' ? ' done' : '')} style={{ ...block(x.start, x.end), background: rgba(AREAS[x.area], 0.08), borderColor: rgba(AREAS[x.area], 0.55) }} onClick={() => onOpen(x)}>
                       <span><span className="dot" style={{ background: AREAS[x.area] }} />{x.title}</span>
                       <em>{x.start}{x.end ? `–${x.end}` : ''}</em>
                     </button>

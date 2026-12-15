@@ -1,26 +1,26 @@
 // Constantes, datas e o interpretador da captura rápida.
 
 export const AREAS = {
-  Pessoal: '#8EA6FF',
-  Trabalho: '#B99AFF',
-  Estudos: '#4FC9EB',
-  Viagens: '#F59AC6',
-  'Finanças': '#8FD67F',
-  'Saúde': '#6FE3C9',
+  Pessoal: '#A3B1E8',
+  Trabalho: '#B9A3E8',
+  Estudos: '#6FC3D9',
+  Viagens: '#E8A3C4',
+  'Finanças': '#9CCB8A',
+  'Saúde': '#7FD1BE',
 };
 export const AREA_LIST = Object.keys(AREAS);
 
 export const PRIORITIES = {
-  alta: { label: 'Alta', color: '#FF7A6B' },
-  media: { label: 'Média', color: '#F5B544' },
-  baixa: { label: 'Baixa', color: '#5BCBA6' },
+  alta: { label: 'Alta', color: '#E8857A' },
+  media: { label: 'Média', color: '#E0B565' },
+  baixa: { label: 'Baixa', color: '#7FC2A8' },
 };
 
 export const COLUMNS = [
-  { id: 'entrada', title: 'Entrada', color: '#8EA6FF', hint: 'Chegou pelo Gmail ou captura rápida' },
+  { id: 'entrada', title: 'Entrada', color: '#8FB3C6', hint: 'Chegou pelo Gmail ou captura rápida' },
   { id: 'afazer', title: 'A fazer', color: '#9AA8C7' },
-  { id: 'fazendo', title: 'Fazendo', color: '#F5B544' },
-  { id: 'feito', title: 'Feito', color: '#8FD67F' },
+  { id: 'fazendo', title: 'Fazendo', color: '#E0B565' },
+  { id: 'feito', title: 'Feito', color: '#9CCB8A' },
 ];
 
 export const SOURCES = {

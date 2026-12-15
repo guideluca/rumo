@@ -3,7 +3,7 @@ import { todayISO, diffDays, fmtShort, money } from './lib.js';
 import { useStore, upsert, remove } from './store.js';
 import { Icon, Check, Modal, Field, Empty } from './ui.jsx';
 
-const PINK = '#F59AC6';
+const PINK = '#E8A3C4';
 
 export function readiness(trip) {
   const items = [...(trip.checklist || []).map((c) => c.done), ...(trip.legs || []).flatMap((l) => [l.transportOk, l.stayOk])];
@@ -47,10 +47,10 @@ export default function Trips() {
     <>
       <header className="page-head">
         <div>
-          <span className="eyebrow" style={{ color: PINK, background: 'rgba(245,154,198,0.12)' }}><span className="dot" style={{ background: PINK }} />Viagens</span>
+          <span className="eyebrow" style={{ color: PINK, background: 'transparent' }}><span className="dot" style={{ background: PINK }} />Viagens</span>
           <h1>Tudo pronto antes de sair de casa</h1>
         </div>
-        <button className="btn primary" onClick={() => setCreating(true)}><Icon d="plus" size={16} width={2.4} />Nova viagem</button>
+        <button className="btn primary" onClick={() => setCreating(true)}><Icon d="plus" size={16} width={1.8} />Nova viagem</button>
       </header>
 
       {!trips.length ? (
@@ -89,11 +89,11 @@ export default function Trips() {
                         </div>
                         <div className="leg-tags">
                           <span className={'status-tag' + (l.transportOk ? ' ok' : '')}>
-                            <Check on={l.transportOk} color={l.transportOk ? '#8FD67F' : '#F5B544'} label="Transporte reservado" onChange={(v) => setLeg({ transportOk: v })} />
+                            <Check on={l.transportOk} color={l.transportOk ? '#9CCB8A' : '#E0B565'} label="Transporte reservado" onChange={(v) => setLeg({ transportOk: v })} />
                             <input className="inline" defaultValue={l.transport} onBlur={(e) => e.target.value !== l.transport && setLeg({ transport: e.target.value })} aria-label="Transporte" />
                           </span>
                           <span className={'status-tag' + (l.stayOk ? ' ok' : '')}>
-                            <Check on={l.stayOk} color={l.stayOk ? '#8FD67F' : '#F5B544'} label="Hospedagem reservada" onChange={(v) => setLeg({ stayOk: v })} />
+                            <Check on={l.stayOk} color={l.stayOk ? '#9CCB8A' : '#E0B565'} label="Hospedagem reservada" onChange={(v) => setLeg({ stayOk: v })} />
                             <input className="inline" defaultValue={l.stay} onBlur={(e) => e.target.value !== l.stay && setLeg({ stay: e.target.value })} aria-label="Hospedagem" />
                           </span>
                           <button className="icon-btn sm" aria-label="Remover trecho" onClick={() => save({ legs: trip.legs.filter((_, j) => j !== i) })}><Icon d="x" size={14} /></button>
@@ -110,7 +110,7 @@ export default function Trips() {
               <div className="stack">
                 <Checklist trip={trip} save={save} />
                 <section className="panel">
-                  <div className="row-between"><h2>Orçamento</h2><span className="small" style={{ color: '#8FD67F' }}>{money(trip.budget.reduce((a, b) => a + Number(b.spent || 0), 0))} de {money(trip.budget.reduce((a, b) => a + Number(b.plan || 0), 0))}</span></div>
+                  <div className="row-between"><h2>Orçamento</h2><span className="small" style={{ color: '#9CCB8A' }}>{money(trip.budget.reduce((a, b) => a + Number(b.spent || 0), 0))} de {money(trip.budget.reduce((a, b) => a + Number(b.plan || 0), 0))}</span></div>
                   {trip.budget.map((b, i) => {
                     const pct = b.plan ? Math.min(100, (b.spent / b.plan) * 100) : 0;
                     const setB = (p) => save({ budget: trip.budget.map((x, j) => (j === i ? { ...x, ...p } : x)) });
@@ -123,7 +123,7 @@ export default function Trips() {
                             <input className="inline num" style={{ width: 70 }} type="number" defaultValue={b.plan} onBlur={(e) => setB({ plan: Number(e.target.value) })} aria-label={`Planejado para ${b.label}`} />
                           </span>
                         </div>
-                        <span className="bar"><span style={{ width: pct + '%', background: '#8FD67F' }} /></span>
+                        <span className="bar"><span style={{ width: pct + '%', background: '#9CCB8A' }} /></span>
                       </div>
                     );
                   })}

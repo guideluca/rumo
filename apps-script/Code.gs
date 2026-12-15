@@ -15,8 +15,8 @@
 const TZ = 'America/Sao_Paulo';
 const APP_URL = 'https://guidelluca.github.io/rumo/';
 const COLLECTIONS = ['tasks', 'trips', 'consults', 'exams', 'bills', 'banks'];
-const AREA_COLORS = { Pessoal: '#8EA6FF', Trabalho: '#B99AFF', Estudos: '#4FC9EB', Viagens: '#F59AC6', 'Finanças': '#8FD67F', 'Saúde': '#6FE3C9' };
-const PRIO = { alta: ['Alta', '#FF7A6B'], media: ['Média', '#F5B544'], baixa: ['Baixa', '#5BCBA6'] };
+const AREA_COLORS = { Pessoal: '#A3B1E8', Trabalho: '#B9A3E8', Estudos: '#6FC3D9', Viagens: '#E8A3C4', 'Finanças': '#9CCB8A', 'Saúde': '#7FD1BE' };
+const PRIO = { alta: ['Alta', '#E8857A'], media: ['Média', '#E0B565'], baixa: ['Baixa', '#7FC2A8'] };
 const DEFAULT_PREFS = {
   id: 'prefs', calToRumo: true, calFromRumo: true, allDayEvents: false, doneMarksEvent: true,
   emailOnCreate: true, emailOnDue: true, emailDaily: true, emailWeekly: false,
@@ -538,20 +538,20 @@ function dailyDigest() {
   if (!prefs.emailDaily) return;
 
   const list = [];
-  evs.forEach(function (ev) { list.push({ dot: '#9AA8C7', text: ev.getTitle(), meta: ev.isAllDayEvent() ? 'Dia todo' : hm_(ev.getStartTime()) }); });
+  evs.forEach(function (ev) { list.push({ dot: '#8EA3AE', text: ev.getTitle(), meta: ev.isAllDayEvent() ? 'Dia todo' : hm_(ev.getStartTime()) }); });
   todays.forEach(function (x) { list.push({ dot: (PRIO[x.priority] || PRIO.media)[1], text: x.title, meta: x.start || 'Hoje' }); });
-  const lateList = late.map(function (x) { return { dot: '#FF7A6B', text: x.title, meta: 'desde ' + fmtDate_(x.date) }; });
-  const billList = bills.map(function (b) { return { dot: '#8FD67F', text: b.name + ' · ' + money_(b.value), meta: fmtDate_(b.due) }; });
+  const lateList = late.map(function (x) { return { dot: '#E8857A', text: x.title, meta: 'desde ' + fmtDate_(x.date) }; });
+  const billList = bills.map(function (b) { return { dot: '#9CCB8A', text: b.name + ' · ' + money_(b.value), meta: fmtDate_(b.due) }; });
 
   sendMail_('Seu dia — ' + fmtDate_(t), emailShell_({
-    accent: '#8EA6FF', badge: ['Resumo do dia', '#8EA6FF'], eyebrow: fmtDate_(t), title: 'Bom dia, Guilherme',
+    accent: '#8FB3C6', badge: ['Resumo do dia', '#8FB3C6'], eyebrow: fmtDate_(t), title: 'Bom dia, Guilherme',
     subtitle: todays.length + ' tarefa(s) para hoje · ' + evs.length + ' evento(s) na agenda' + (late.length ? ' · ' + late.length + ' atrasada(s)' : ''),
     sections: [
       list.length ? { title: 'Hoje', items: list } : null,
       lateList.length ? { title: 'Atrasadas', items: lateList } : null,
       billList.length ? { title: 'Contas nos próximos dias', items: billList } : null,
     ].filter(Boolean),
-    callout: banksMsg ? [banksMsg, '#F5B544'] : null,
+    callout: banksMsg ? [banksMsg, '#E0B565'] : null,
     buttons: [['Abrir o Rumo', APP_URL + '#/hoje', true]],
     footer: 'Resumo diário às 7:30, como você configurou.',
   }));
@@ -567,10 +567,10 @@ function weeklyDigest() {
   const pending = open.filter(function (x) { return !x.date || x.date <= t; });
   const doneWeek = tasks.filter(function (x) { return x.status === 'feito' && x.updatedAt && x.updatedAt.slice(0, 10) >= addDays_(t, -7); });
   sendMail_('Sua semana no Rumo', emailShell_({
-    accent: '#B99AFF', badge: ['Resumo da semana', '#B99AFF'], eyebrow: 'Semana de ' + fmtDate_(addDays_(t, 1)), title: doneWeek.length + ' concluídas na semana',
+    accent: '#B9A3E8', badge: ['Resumo da semana', '#B9A3E8'], eyebrow: 'Semana de ' + fmtDate_(addDays_(t, 1)), title: doneWeek.length + ' concluídas na semana',
     subtitle: pending.length + ' pendente(s) · ' + next.length + ' com prazo nos próximos 7 dias',
     sections: [
-      next.length ? { title: 'Próximos 7 dias', items: next.map(function (x) { return { dot: AREA_COLORS[x.area] || '#9AA8C7', text: x.title, meta: fmtDate_(x.date) }; }) } : null,
+      next.length ? { title: 'Próximos 7 dias', items: next.map(function (x) { return { dot: AREA_COLORS[x.area] || '#8EA3AE', text: x.title, meta: fmtDate_(x.date) }; }) } : null,
       pending.length ? { title: 'Ficou pendente', items: pending.slice(0, 10).map(function (x) { return { dot: (PRIO[x.priority] || PRIO.media)[1], text: x.title, meta: x.date ? fmtDate_(x.date) : 'sem data' }; }) } : null,
     ].filter(Boolean),
     buttons: [['Planejar a semana', APP_URL + '#/planejamento', true]],
@@ -668,73 +668,73 @@ function sendMail_(subject, html) {
 
 function chip_(text, color, tinted) {
   return '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;background:' +
-    (tinted ? rgba_(color, 0.16) : '#18264F') + ';color:' + (tinted ? color : '#C3CDE6') + ';">' + esc_(text) + '</span>';
+    (tinted ? rgba_(color, 0.16) : '#1A2C34') + ';color:' + (tinted ? color : '#C3CDE6') + ';">' + esc_(text) + '</span>';
 }
 
 function emailShell_(o) {
   const F = "font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;";
-  const H = "font-family:'Space Grotesk',Inter,Segoe UI,Helvetica,Arial,sans-serif;";
-  let h = '<!doctype html><html><body style="margin:0;padding:0;background:#E9ECF3;">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E9ECF3;padding:24px 12px;"><tr><td align="center">' +
-    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#0A1330;border-radius:20px;overflow:hidden;' + F + 'color:#E8EEFB;">' +
+  const H = "font-family:Outfit,Inter,Segoe UI,Helvetica,Arial,sans-serif;";
+  let h = '<!doctype html><html><body style="margin:0;padding:0;background:#E8EDEF;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8EDEF;padding:24px 12px;"><tr><td align="center">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#0F1C22;border-radius:20px;overflow:hidden;' + F + 'color:#E7EEF1;">' +
     '<tr><td style="height:4px;background:' + o.accent + ';font-size:0;line-height:0;">&nbsp;</td></tr>' +
-    '<tr><td style="background:#091231;padding:22px 32px;border-bottom:1px solid #1B2A55;">' +
-    '<table role="presentation" width="100%"><tr><td style="' + H + 'font-size:20px;font-weight:700;color:#FFFFFF;">' +
-    '<span style="display:inline-block;width:28px;height:28px;border-radius:9px;background:#4C6FFF;color:#fff;text-align:center;line-height:28px;font-size:15px;margin-right:8px;vertical-align:middle;">✓</span>' +
+    '<tr><td style="background:#0C171C;padding:22px 32px;border-bottom:1px solid #1C2E36;">' +
+    '<table role="presentation" width="100%"><tr><td style="' + H + 'font-size:20px;font-weight:300;color:#FFFFFF;">' +
+    '<span style="display:inline-block;width:28px;height:28px;border-radius:9px;border:1px solid #8FB3C6;color:#8FB3C6;text-align:center;line-height:26px;font-size:15px;margin-right:8px;vertical-align:middle;">✓</span>' +
     '<span style="vertical-align:middle;">Rumo</span></td>' +
     '<td align="right">' + (o.badge ? chip_(o.badge[0], o.badge[1], true) : '') + '</td></tr></table></td></tr>' +
     '<tr><td style="padding:30px 32px 8px;">';
   if (o.dateBox) {
-    h += '<table role="presentation"><tr><td style="width:92px;height:92px;border-radius:20px;background:#0F1A3D;border:1px solid #22325E;text-align:center;vertical-align:middle;">' +
+    h += '<table role="presentation"><tr><td style="width:92px;height:92px;border-radius:20px;background:#13232A;border:1px solid #22363F;text-align:center;vertical-align:middle;">' +
       '<div style="font-size:12px;font-weight:600;color:' + o.accent + ';text-transform:uppercase;letter-spacing:.06em;">' + esc_(o.dateBox[0]) + '</div>' +
-      '<div style="' + H + 'font-size:34px;font-weight:700;line-height:1.1;color:#fff;">' + esc_(o.dateBox[1]) + '</div>' +
-      '<div style="font-size:12px;color:#9AA8C7;">' + esc_(o.dateBox[2]) + '</div></td><td style="padding-left:18px;vertical-align:middle;">';
+      '<div style="' + H + 'font-size:34px;font-weight:200;line-height:1.1;color:#fff;">' + esc_(o.dateBox[1]) + '</div>' +
+      '<div style="font-size:12px;color:#8EA3AE;">' + esc_(o.dateBox[2]) + '</div></td><td style="padding-left:18px;vertical-align:middle;">';
   }
   h += '<div style="font-size:13px;font-weight:600;color:' + o.accent + ';margin-bottom:6px;">' + esc_(o.eyebrow || '') + '</div>' +
-    '<div style="' + H + 'font-size:26px;font-weight:600;line-height:1.25;color:#FFFFFF;letter-spacing:-.02em;">' + esc_(o.title) + '</div>' +
-    (o.subtitle ? '<div style="font-size:14px;color:#B8C4DF;margin-top:6px;">' + esc_(o.subtitle) + '</div>' : '');
+    '<div style="' + H + 'font-size:28px;font-weight:300;line-height:1.25;color:#FFFFFF;letter-spacing:-.02em;">' + esc_(o.title) + '</div>' +
+    (o.subtitle ? '<div style="font-size:14px;color:#BCCAD2;margin-top:6px;">' + esc_(o.subtitle) + '</div>' : '');
   if (o.dateBox) h += '</td></tr></table>';
   h += '</td></tr>';
   if (o.chips && o.chips.length) h += '<tr><td style="padding:14px 32px 0;">' + o.chips.join('') + '</td></tr>';
   if (o.rows && o.rows.length) {
-    h += '<tr><td style="padding:14px 32px 0;"><table role="presentation" width="100%" style="background:#0F1A3D;border:1px solid #22325E;border-radius:14px;" cellpadding="0" cellspacing="0">';
+    h += '<tr><td style="padding:14px 32px 0;"><table role="presentation" width="100%" style="background:#13232A;border:1px solid #22363F;border-radius:14px;" cellpadding="0" cellspacing="0">';
     o.rows.forEach(function (r, i) {
-      h += '<tr><td style="padding:13px 20px;font-size:14px;color:#9AA8C7;' + (i < o.rows.length - 1 ? 'border-bottom:1px solid #1B2A55;' : '') + '">' + esc_(r[0]) +
-        '</td><td align="right" style="padding:13px 20px;font-size:14px;font-weight:600;color:#fff;' + (i < o.rows.length - 1 ? 'border-bottom:1px solid #1B2A55;' : '') + '">' + esc_(r[1]) + '</td></tr>';
+      h += '<tr><td style="padding:13px 20px;font-size:14px;color:#8EA3AE;' + (i < o.rows.length - 1 ? 'border-bottom:1px solid #1C2E36;' : '') + '">' + esc_(r[0]) +
+        '</td><td align="right" style="padding:13px 20px;font-size:14px;font-weight:600;color:#fff;' + (i < o.rows.length - 1 ? 'border-bottom:1px solid #1C2E36;' : '') + '">' + esc_(r[1]) + '</td></tr>';
     });
     h += '</table></td></tr>';
   }
   if (o.callout) {
-    h += '<tr><td style="padding:14px 32px 0;"><div style="background:' + rgba_(o.callout[1], 0.12) + ';border:1px solid ' + rgba_(o.callout[1], 0.4) + ';border-radius:12px;padding:12px 16px;font-size:14px;color:#E8EEFB;">' + esc_(o.callout[0]) + '</div></td></tr>';
+    h += '<tr><td style="padding:14px 32px 0;"><div style="background:' + rgba_(o.callout[1], 0.12) + ';border:1px solid ' + rgba_(o.callout[1], 0.4) + ';border-radius:12px;padding:12px 16px;font-size:14px;color:#E7EEF1;">' + esc_(o.callout[0]) + '</div></td></tr>';
   }
   if (o.buttons && o.buttons.length) {
     h += '<tr><td style="padding:20px 32px 0;"><table role="presentation" width="100%"><tr>';
     o.buttons.forEach(function (b, i) {
       h += '<td style="' + (i ? 'padding-left:10px;' : '') + '"><a href="' + b[1] + '" style="display:block;text-align:center;padding:14px 10px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;' +
-        (b[2] ? 'background:#4C6FFF;color:#FFFFFF;' : 'border:1px solid #4C6FFF;color:#C9D6FF;') + '">' + esc_(b[0]) + '</a></td>';
+        (b[2] ? 'background:#4E7589;color:#FFFFFF;' : 'border:1px solid #4E7589;color:#BCCAD2;') + '">' + esc_(b[0]) + '</a></td>';
     });
     h += '</tr></table></td></tr>';
   }
   (o.sections || []).forEach(function (s) {
-    h += '<tr><td style="padding:20px 32px 0;"><table role="presentation" width="100%" style="background:#0F1A3D;border:1px solid #22325E;border-radius:14px;" cellpadding="0" cellspacing="0">' +
-      '<tr><td colspan="3" style="padding:16px 20px 6px;' + H + 'font-size:16px;font-weight:600;color:#fff;">' + esc_(s.title) + '</td></tr>';
+    h += '<tr><td style="padding:20px 32px 0;"><table role="presentation" width="100%" style="background:#13232A;border:1px solid #22363F;border-radius:14px;" cellpadding="0" cellspacing="0">' +
+      '<tr><td colspan="3" style="padding:16px 20px 6px;' + H + 'font-size:16px;font-weight:400;color:#fff;">' + esc_(s.title) + '</td></tr>';
     s.items.forEach(function (it, i) {
-      const bb = i < s.items.length - 1 ? 'border-bottom:1px solid #1B2A55;' : '';
+      const bb = i < s.items.length - 1 ? 'border-bottom:1px solid #1C2E36;' : '';
       h += '<tr><td style="padding:10px 0 10px 20px;width:14px;' + bb + '"><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:' + it.dot + ';"></span></td>' +
-        '<td style="padding:10px 8px;font-size:14px;color:#E8EEFB;' + bb + '">' + esc_(it.text) + '</td>' +
-        '<td align="right" style="padding:10px 20px 10px 0;font-size:13px;color:#9AA8C7;white-space:nowrap;' + bb + '">' + esc_(it.meta) + '</td></tr>';
+        '<td style="padding:10px 8px;font-size:14px;color:#E7EEF1;' + bb + '">' + esc_(it.text) + '</td>' +
+        '<td align="right" style="padding:10px 20px 10px 0;font-size:13px;color:#8EA3AE;white-space:nowrap;' + bb + '">' + esc_(it.meta) + '</td></tr>';
     });
     h += '<tr><td colspan="3" style="height:8px;"></td></tr></table></td></tr>';
   });
-  h += '<tr><td style="padding:24px 32px 26px;"><div style="border-top:1px solid #1B2A55;padding-top:16px;font-size:12px;line-height:1.6;color:#9AA8C7;">' + esc_(o.footer || '') +
-    ' <a href="' + APP_URL + '#/integracoes" style="color:#8EA6FF;">Ajustar avisos</a></div></td></tr>' +
+  h += '<tr><td style="padding:24px 32px 26px;"><div style="border-top:1px solid #1C2E36;padding-top:16px;font-size:12px;line-height:1.6;color:#8EA3AE;">' + esc_(o.footer || '') +
+    ' <a href="' + APP_URL + '#/integracoes" style="color:#8FB3C6;">Ajustar avisos</a></div></td></tr>' +
     '</table></td></tr></table></body></html>';
   return h;
 }
 
 function sendCreatedEmail_(task, eyebrow) {
   const area = task.area || 'Pessoal';
-  const color = AREA_COLORS[area] || '#8EA6FF';
+  const color = AREA_COLORS[area] || '#8FB3C6';
   const pr = PRIO[task.priority] || PRIO.media;
   const prefs = prefs_();
   prefs.leads = prefs.leads || {};
@@ -752,7 +752,7 @@ function sendCreatedEmail_(task, eyebrow) {
     accent: color, eyebrow: eyebrow || 'Nova tarefa adicionada', title: task.title,
     chips: [chip_(area, color, true), chip_('Prioridade ' + pr[0].toLowerCase(), pr[1], true)],
     rows: rows,
-    callout: task.calendarEventId ? ['✓ Adicionada ao seu Google Agenda, na agenda Rumo', '#8FD67F'] : null,
+    callout: task.calendarEventId ? ['✓ Adicionada ao seu Google Agenda, na agenda Rumo', '#9CCB8A'] : null,
     buttons: buttons,
     footer: 'Você recebe este e-mail porque ativou o aviso “Quando eu criar uma tarefa”.',
   }));
@@ -760,7 +760,7 @@ function sendCreatedEmail_(task, eyebrow) {
 
 function sendDueEmail_(it, label) {
   const d = at_(it.date, '12:00');
-  const color = '#F5B544';
+  const color = '#E0B565';
   const pr = PRIO[it.priority] || PRIO.media;
   const t = today_();
   const soon = readAll_('tasks')
@@ -773,7 +773,7 @@ function sendDueEmail_(it, label) {
     dateBox: [WD_[Number(Utilities.formatDate(d, TZ, 'u')) % 7], Utilities.formatDate(d, TZ, 'd'), MO_[Number(Utilities.formatDate(d, TZ, 'M')) - 1]],
     eyebrow: label, title: it.title,
     subtitle: it.kind === 'bill' ? 'Conta · ' + money_(it.value) : (it.start ? 'Às ' + it.start : ''),
-    chips: [chip_(it.area, AREA_COLORS[it.area] || '#8EA6FF', true), chip_('Prioridade ' + pr[0].toLowerCase(), pr[1], true)],
+    chips: [chip_(it.area, AREA_COLORS[it.area] || '#8FB3C6', true), chip_('Prioridade ' + pr[0].toLowerCase(), pr[1], true)],
     buttons: [[it.kind === 'bill' ? 'Ver contas' : 'Abrir no Rumo', APP_URL + (it.kind === 'bill' ? '#/financas' : '#/planejamento'), true]],
     sections: soon.length ? [{ title: 'Também nos próximos dias', items: soon }] : [],
     footer: 'Aviso de prazo enviado como você configurou.',

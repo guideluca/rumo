@@ -26,7 +26,7 @@ export const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
 };
 
-export function Icon({ d, size = 18, color = 'currentColor', width = 2 }) {
+export function Icon({ d, size = 18, color = 'currentColor', width = 1.5 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[d] || d} />
@@ -37,7 +37,7 @@ export function Icon({ d, size = 18, color = 'currentColor', width = 2 }) {
 export function AreaChip({ area }) {
   const c = AREAS[area] || '#9AA8C7';
   return (
-    <span className="chip" style={{ background: rgba(c, 0.14), color: c }}>
+    <span className="chip" style={{ borderColor: rgba(c, 0.45), color: c }}>
       {area}
     </span>
   );
@@ -61,10 +61,10 @@ export function Toggle({ on, onChange, label }) {
   );
 }
 
-export function Check({ on, onChange, color = '#4C6FFF', label }) {
+export function Check({ on, onChange, color = '#4E7589', label }) {
   return (
     <button type="button" className="check" aria-pressed={on} aria-label={label} style={{ borderColor: color, background: on ? color : 'transparent' }} onClick={() => onChange(!on)}>
-      {on && <Icon d="check" size={13} color="#0A1330" width={3} />}
+      {on && <Icon d="check" size={13} color="#0F1C22" width={2} />}
     </button>
   );
 }
@@ -94,7 +94,7 @@ export function Modal({ title, onClose, children, footer, wide }) {
 export function Ring({ value, total, size = 58 }) {
   const pct = total ? Math.round((value / total) * 100) : 0;
   return (
-    <div className="ring" style={{ width: size, height: size, background: `conic-gradient(#4C6FFF 0 ${pct}%, #1C2C5E ${pct}% 100%)` }}>
+    <div className="ring" style={{ width: size, height: size, background: `conic-gradient(#8FB3C6 0 ${pct}%, rgba(143,179,198,0.16) ${pct}% 100%)`, '--pct': pct }}>
       <div>
         <strong>
           {value}/{total}

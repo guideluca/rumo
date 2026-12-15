@@ -3,7 +3,7 @@ import { todayISO, addMonths, addDays, diffDays, fmtShort, fmtMonthYear } from '
 import { useStore, upsert, remove } from './store.js';
 import { Icon, Check, Field, Empty } from './ui.jsx';
 
-const MINT = '#6FE3C9';
+const MINT = '#7FD1BE';
 const SPECIALTIES = ['Clínico geral', 'Dentista', 'Dermatologista', 'Oftalmologista', 'Cardiologista', 'Ortopedista', 'Psicólogo', 'Nutricionista', 'Outro'];
 const RETURNS = [[1, '1 mês'], [3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [0, 'Sem retorno']];
 
@@ -22,8 +22,8 @@ export function computeReturns(consults, t = todayISO()) {
     if (!last || !Number(last.returnMonths)) continue;
     const due = addMonths(last.date, Number(last.returnMonths));
     const n = diffDays(t, due);
-    if (n < 0) rows.push({ spec, last, due, status: 'late', label: 'Passou do prazo', color: '#FF7A6B', sortKey: '0' + due });
-    else if (n <= 45) rows.push({ spec, last, due, status: 'soon', label: `Marcar até ${fmtShort(due)}`, color: '#F5B544', sortKey: '1' + due });
+    if (n < 0) rows.push({ spec, last, due, status: 'late', label: 'Passou do prazo', color: '#E8857A', sortKey: '0' + due });
+    else if (n <= 45) rows.push({ spec, last, due, status: 'soon', label: `Marcar até ${fmtShort(due)}`, color: '#E0B565', sortKey: '1' + due });
     else rows.push({ spec, last, due, status: 'ok', label: `Em dia · ${fmtMonthYear(due)}`, color: MINT, sortKey: '2' + due });
   }
   return rows.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
@@ -52,14 +52,14 @@ export default function Health() {
     <>
       <header className="page-head">
         <div>
-          <span className="eyebrow" style={{ color: MINT, background: 'rgba(111,227,201,0.12)' }}><span className="dot" style={{ background: MINT }} />Saúde</span>
+          <span className="eyebrow" style={{ color: MINT, background: 'transparent' }}><span className="dot" style={{ background: MINT }} />Saúde</span>
           <h1>Consultas, exames e retornos</h1>
         </div>
       </header>
 
       <div className="stats">
         <div className="stat"><div><span className="stat-label">Próxima consulta</span><strong className="stat-big">{upcoming[0] ? upcoming[0].specialty : 'Nenhuma'}</strong><span className="stat-note" style={{ color: MINT }}>{upcoming[0] ? `${fmtShort(upcoming[0].date)}${upcoming[0].time ? ' · ' + upcoming[0].time : ''}` : 'Registre ao lado'}</span></div></div>
-        <div className="stat"><div><span className="stat-label">Retornos a marcar</span><strong className="stat-big">{pending.length} pendente{pending.length === 1 ? '' : 's'}</strong><span className="stat-note" style={{ color: pending.some((r) => r.status === 'late') ? '#FF9A8E' : '#9AA8C7' }}>{pending.filter((r) => r.status === 'late').length} passou do prazo</span></div></div>
+        <div className="stat"><div><span className="stat-label">Retornos a marcar</span><strong className="stat-big">{pending.length} pendente{pending.length === 1 ? '' : 's'}</strong><span className="stat-note" style={{ color: pending.some((r) => r.status === 'late') ? '#F0A096' : '#9AA8C7' }}>{pending.filter((r) => r.status === 'late').length} passou do prazo</span></div></div>
         <div className="stat"><div><span className="stat-label">Plano de saúde</span><strong className="stat-big">Care Plus</strong><span className="stat-note">Carteirinha no app da Care Plus</span></div></div>
       </div>
 

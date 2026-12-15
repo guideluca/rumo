@@ -11,16 +11,16 @@ import TaskModal from './TaskModal.jsx';
 
 const NAV = [
   { group: 'Geral', items: [
-    { id: 'hoje', label: 'Hoje', icon: 'sun', color: '#8EA6FF' },
-    { id: 'planejamento', label: 'Planejamento', icon: 'board', color: '#8EA6FF' },
-    { id: 'entrada', label: 'Caixa de entrada', icon: 'inbox', color: '#8EA6FF', badge: true },
+    { id: 'hoje', label: 'Hoje', icon: 'sun', color: '#8FB3C6' },
+    { id: 'planejamento', label: 'Planejamento', icon: 'board', color: '#8FB3C6' },
+    { id: 'entrada', label: 'Caixa de entrada', icon: 'inbox', color: '#8FB3C6', badge: true },
   ] },
   { group: 'Seções', items: [
-    { id: 'viagens', label: 'Viagens', icon: 'plane', color: '#F59AC6' },
-    { id: 'saude', label: 'Saúde', icon: 'pulse', color: '#6FE3C9' },
-    { id: 'financas', label: 'Finanças', icon: 'wallet', color: '#8FD67F' },
+    { id: 'viagens', label: 'Viagens', icon: 'plane', color: '#E8A3C4' },
+    { id: 'saude', label: 'Saúde', icon: 'pulse', color: '#7FD1BE' },
+    { id: 'financas', label: 'Finanças', icon: 'wallet', color: '#9CCB8A' },
   ] },
-  { group: 'Ajustes', items: [{ id: 'integracoes', label: 'Integrações', icon: 'link', color: '#8EA6FF' }] },
+  { group: 'Ajustes', items: [{ id: 'integracoes', label: 'Integrações', icon: 'link', color: '#8FB3C6' }] },
 ];
 const MOBILE = ['hoje', 'planejamento', 'add', 'viagens', 'mais'];
 
@@ -70,11 +70,11 @@ export default function App() {
     <div className="app">
       <nav className="side" aria-label="Menu principal">
         <div className="brand">
-          <span className="logo"><Icon d="check" color="#fff" width={2.6} /></span>
+          <span className="logo"><Icon d="check" color="#fff" width={1.8} /></span>
           <span>Rumo</span>
         </div>
         <button className="new-btn" onClick={() => setEditing({})}>
-          <span><Icon d="plus" size={16} color="#8EA6FF" width={2.4} />Nova tarefa</span>
+          <span><Icon d="plus" size={16} color="#8FB3C6" width={1.8} />Nova tarefa</span>
           <kbd>N</kbd>
         </button>
         {NAV.map((g) => (
@@ -91,7 +91,7 @@ export default function App() {
         ))}
         <div className="side-foot">
           <div className="sync">
-            <strong><span className="dot" style={{ background: isConnected() ? (s.status === 'error' ? '#FF7A6B' : '#8FD67F') : '#F5B544' }} />{isConnected() ? (s.status === 'error' ? 'Erro ao sincronizar' : s.status === 'loading' ? 'Sincronizando…' : 'Tudo sincronizado') : 'Modo demonstração'}</strong>
+            <strong><span className="dot" style={{ background: isConnected() ? (s.status === 'error' ? '#E8857A' : '#9CCB8A') : '#E0B565' }} />{isConnected() ? (s.status === 'error' ? 'Erro ao sincronizar' : s.status === 'loading' ? 'Sincronizando…' : 'Tudo sincronizado') : 'Modo demonstração'}</strong>
             <span>{isConnected() ? 'Google Agenda, Gmail e planilha' : 'Conecte em Integrações'}</span>
           </div>
           <div className="me"><span>GL</span><div><strong>Guilherme</strong><em>Conta pessoal</em></div></div>
@@ -102,12 +102,12 @@ export default function App() {
         {s.demo && route !== 'integracoes' && (
           <a className="demo-banner" href="#/integracoes">Você está vendo dados de exemplo. <strong>Conecte sua conta Google →</strong></a>
         )}
-        {page}
+        <div className="page" key={route}>{page}</div>
       </main>
 
       <nav className="bottom" aria-label="Menu">
         {MOBILE.map((id) => {
-          if (id === 'add') return <button key={id} className="fab" aria-label="Nova tarefa" onClick={() => setEditing({})}><Icon d="plus" color="#fff" width={2.6} /></button>;
+          if (id === 'add') return <button key={id} className="fab" aria-label="Nova tarefa" onClick={() => setEditing({})}><Icon d="plus" color="#fff" width={1.8} /></button>;
           if (id === 'mais') return <button key={id} className={more ? 'on' : ''} onClick={() => setMore(!more)}><Icon d="menu" size={21} />Mais</button>;
           const n = NAV.flatMap((g) => g.items).find((x) => x.id === id);
           return <a key={id} href={'#/' + id} className={route === id ? 'on' : ''}><Icon d={n.icon} size={21} />{n.id === 'planejamento' ? 'Quadro' : n.label}</a>;

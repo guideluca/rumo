@@ -67,7 +67,7 @@ export default function Today({ onOpen }) {
                   <Check on={false} color={PRIORITIES[x.priority].color} label={`Concluir ${x.title}`} onChange={() => upsert('tasks', { ...x, status: 'feito' })} />
                   <button className="focus-txt" onClick={() => onOpen(x)}>
                     <strong>{x.title}</strong>
-                    <em style={{ color: due.late ? '#FF9A8E' : undefined }}>{due.text}</em>
+                    <em style={{ color: due.late ? '#F0A096' : undefined }}>{due.text}</em>
                   </button>
                   <AreaChip area={x.area} />
                 </div>

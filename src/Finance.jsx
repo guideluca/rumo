@@ -4,7 +4,7 @@ import { useStore, upsert, remove } from './store.js';
 import { Icon, Check, Empty } from './ui.jsx';
 import { readiness } from './Trips.jsx';
 
-const GREEN = '#8FD67F';
+const GREEN = '#9CCB8A';
 
 // Dia 15 e penúltimo dia útil do mês (sem contar feriados)
 function paydays(year, month) {
@@ -42,7 +42,7 @@ export default function Finance() {
     <>
       <header className="page-head">
         <div>
-          <span className="eyebrow" style={{ color: GREEN, background: 'rgba(143,214,127,0.12)' }}><span className="dot" style={{ background: GREEN }} />Finanças</span>
+          <span className="eyebrow" style={{ color: GREEN, background: 'transparent' }}><span className="dot" style={{ background: GREEN }} />Finanças</span>
           <h1>Contas, extratos e recebimentos</h1>
         </div>
         <a className="btn primary" href={s.prefs.financeAppUrl} target="_blank" rel="noreferrer"><Icon d="external" size={16} />Abrir app de finanças</a>
@@ -50,7 +50,7 @@ export default function Finance() {
 
       <div className="stats">
         <div className="stat"><div><span className="stat-label">Próximo salário</span><strong className="stat-big">{p1 ? fmtShort(p1) : '—'}</strong><span className="stat-note">Depois: {p2 ? fmtShort(p2) : '—'}</span></div></div>
-        <div className="stat"><div><span className="stat-label">Contas em aberto</span><strong className="stat-big">{open.length} a pagar</strong><span className="stat-note" style={{ color: '#F5B544' }}>{open[0] ? `${open[0].name}: ${relDue(open[0].due).text.toLowerCase()}` : 'Tudo pago'}</span></div></div>
+        <div className="stat"><div><span className="stat-label">Contas em aberto</span><strong className="stat-big">{open.length} a pagar</strong><span className="stat-note" style={{ color: '#E0B565' }}>{open[0] ? `${open[0].name}: ${relDue(open[0].due).text.toLowerCase()}` : 'Tudo pago'}</span></div></div>
         <div className="stat"><div><span className="stat-label">Extratos de {fmtMonthName(ym).split(' ')[0]}</span><strong className="stat-big">{imported} de {BANKS.length} importados</strong><span className="stat-note">Lembrete no fechamento do mês</span></div></div>
       </div>
 
@@ -66,7 +66,7 @@ export default function Finance() {
                   <div className="grow"><strong>{b.name}</strong><span className="small muted">Vence {b.due ? fmtShort(b.due) : 'sem data'}</span></div>
                   <strong className="num">{money(b.value)}</strong>
                   <span className="status-pill" style={{ background: b.paid ? 'rgba(143,214,127,0.16)' : d.late ? 'rgba(255,122,107,0.16)' : 'rgba(245,181,68,0.16)' }}>
-                    <span className="dot" style={{ background: b.paid ? GREEN : d.late ? '#FF7A6B' : '#F5B544' }} />
+                    <span className="dot" style={{ background: b.paid ? GREEN : d.late ? '#E8857A' : '#E0B565' }} />
                     {b.paid ? 'Pago' : d.late ? 'Vencida' : d.text}
                   </span>
                   <button className="btn ghost sm" onClick={() => upsert('bills', { ...b, paid: !b.paid })}>{b.paid ? 'Desfazer' : 'Marcar pago'}</button>
@@ -92,7 +92,7 @@ export default function Finance() {
               return (
                 <div key={tr.id} className="budget">
                   <div className="row-between small"><span>{tr.name} · {readiness(tr)}% pronto</span><span className="muted num">{money(spent)} de {money(plan)}</span></div>
-                  <span className="bar"><span style={{ width: pct + '%', background: '#F59AC6' }} /></span>
+                  <span className="bar"><span style={{ width: pct + '%', background: '#E8A3C4' }} /></span>
                 </div>
               );
             })}
@@ -106,7 +106,7 @@ export default function Finance() {
             <div key={b} className="check-row">
               <Check on={!!monthDoc.done[b]} color={GREEN} label={b} onChange={(v) => upsert('banks', { ...monthDoc, done: { ...monthDoc.done, [b]: v } })} />
               <span>{b}</span>
-              <span className="small" style={{ color: monthDoc.done[b] ? GREEN : '#F5B544' }}>{monthDoc.done[b] ? 'Importado' : 'Pendente'}</span>
+              <span className="small" style={{ color: monthDoc.done[b] ? GREEN : '#E0B565' }}>{monthDoc.done[b] ? 'Importado' : 'Pendente'}</span>
             </div>
           ))}
         </section>

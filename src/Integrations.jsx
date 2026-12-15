@@ -3,7 +3,7 @@ import { useStore, getConn, isConnected, connect, disconnect, load, savePrefs, s
 import { Icon, Toggle, Field } from './ui.jsx';
 import { VAPID_PUBLIC_KEY, GUIDE_URL } from './config.js';
 
-const BLUE = '#8EA6FF';
+const BLUE = '#8FB3C6';
 
 function b64ToUint8(b64) {
   const pad = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -54,7 +54,7 @@ export default function Integrations() {
     <>
       <header className="page-head">
         <div>
-          <span className="eyebrow" style={{ color: BLUE, background: 'rgba(142,166,255,0.12)' }}><span className="dot" style={{ background: BLUE }} />Configurações</span>
+          <span className="eyebrow" style={{ color: BLUE, background: 'transparent' }}><span className="dot" style={{ background: BLUE }} />Configurações</span>
           <h1>Integrações e avisos</h1>
         </div>
       </header>
@@ -68,7 +68,7 @@ export default function Integrations() {
             </span>
           </div>
           <span className="status-pill" style={{ background: connected ? 'rgba(143,214,127,0.16)' : 'rgba(245,181,68,0.16)' }}>
-            <span className="dot" style={{ background: connected ? '#8FD67F' : '#F5B544' }} />
+            <span className="dot" style={{ background: connected ? '#9CCB8A' : '#E0B565' }} />
             {connected ? (s.status === 'loading' ? 'Sincronizando…' : 'Conectado') : 'Não conectado'}
           </span>
         </div>
@@ -78,7 +78,7 @@ export default function Integrations() {
               <Field label="Endereço do script (URL do app da Web)"><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" /></Field>
               <Field label="Código de acesso"><input value={token} onChange={(e) => setToken(e.target.value)} placeholder="aparece quando você roda o setup" /></Field>
             </div>
-            {s.status === 'error' && <p className="hint" style={{ color: '#FF9A8E' }}>Não deu certo: {s.error}</p>}
+            {s.status === 'error' && <p className="hint" style={{ color: '#F0A096' }}>Não deu certo: {s.error}</p>}
             <div className="row-gap">
               <button className="btn primary" disabled={busy || !url || !token} onClick={async () => { setBusy(true); await connect(url, token); setBusy(false); }}>{busy ? 'Conectando…' : 'Conectar'}</button>
               <a className="btn ghost" href={GUIDE_URL} target="_blank" rel="noreferrer"><Icon d="external" size={15} />Como instalar o script (5 min)</a>
