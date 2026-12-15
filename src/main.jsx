@@ -6,7 +6,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/outfit/200.css';
 import '@fontsource/outfit/300.css';
 import '@fontsource/outfit/400.css';
-import '@fontsource/outfit/600.css';
+import '@fontsource/poppins/800.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(<App />);
